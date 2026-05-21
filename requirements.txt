@@ -7,3 +7,6 @@ langsmith
 langgraph
 langgraph-core
 langgraph-prebuilt
+sentence-transformers 
+faiss-cpu 
+numpy

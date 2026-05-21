@@ -1,15 +1,32 @@
-from ingestion.pdf_loader import PDFLoader
-from ingestion.chunker import DocumentChunker
-from ingestion.save_chunks import save_chunks
+from embeddings.embedder import Embedder
+from vectorstore.faiss_store import FAISSStore
+from retrieval.retriever import Retriever
+import os
 
-loader = PDFLoader("data/papers")
-documents = loader.load_pdfs()
+embedder = Embedder()
 
-chunker = DocumentChunker()
-chunks = chunker.chunk_documents(documents)
-# print(f"Loaded {len(documents)} PDFs")
-# print(documents[0]["text"][:1000])
-# print(f"Split {len(chunks)} chunks")
-# print(f"First chunk: {chunks[0]}")
+store = FAISSStore(dimension=384)
 
-save_chunks(chunks, 'outputs/chunks.json')
+if not os.path.exists("outputs/faiss.index"):
+    print('Run build_index.py first')
+    exit(1)
+
+store.load(
+    "outputs/faiss.index",
+    "outputs/documents.pkl"
+)
+print("Index loaded successfully")
+retriever = Retriever(
+    embedder,
+    store
+)
+
+while True:
+    query = input("\nEnter query: ")
+    if query.lower() == "exit":
+        break
+    results = retriever.retrieve(query)
+    for i, result in enumerate(results):
+        print(f"\nRESULT {i+1}")
+        print("SOURCE:", result["source"])
+        print(result["text"][:500])
